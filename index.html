@@ -1,0 +1,377 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Analizador de Mástil de Guitarra</title>
+
+    <style>
+      body {
+        font-family: Arial, sans-serif;
+        background: #111;
+        color: #eee;
+        margin: 0;
+        padding: 20px;
+      }
+
+      h1 {
+        text-align: center;
+        margin-bottom: 10px;
+      }
+
+      .controls {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        justify-content: center;
+        margin-bottom: 20px;
+      }
+
+      select,
+      button {
+        padding: 6px 10px;
+        font-size: 14px;
+      }
+
+      .fretboard {
+        display: grid;
+        grid-template-columns: repeat(25, 1fr);
+        max-width: 1100px;
+        margin: auto;
+      }
+
+      .fret {
+        border: 1px solid #222;
+        height: 38px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 12px;
+        cursor: pointer;
+        background: #1b1b1b;
+        position: relative;
+        user-select: none;
+        transition: background 0.15s;
+      }
+
+      /* OCTAVAS */
+      .oct2 {
+        outline: 5px solid #ff3333;
+      }
+      .oct3 {
+        outline: 5px solid #ffcc00;
+      }
+      .oct4 {
+        outline: 5px solid #33cc66;
+      }
+      .oct5 {
+        outline: 5px solid #3399ff;
+      }
+      .oct6 {
+        outline: 5px solid #cc33ff;
+      }
+
+      .oct-label {
+        position: absolute;
+        top: 2px;
+        right: 4px;
+        font-size: 9px;
+        opacity: 0.8;
+      }
+
+      /* COLORES DE NOTAS */
+      .note-C {
+        background: #cc0000;
+      }
+      .note-D {
+        background: #ff8800;
+      }
+      .note-E {
+        background: #ffd500;
+      }
+      .note-F {
+        background: #b6d400;
+      }
+      .note-G {
+        background: #33aa33;
+      }
+      .note-A {
+        background: #3366ff;
+      }
+      .note-B {
+        background: #8a2be2;
+      }
+
+      .fret.note-C,
+      .fret.note-D,
+      .fret.note-E,
+      .fret.note-F,
+      .fret.note-G,
+      .fret.note-A,
+      .fret.note-B {
+        background: #1b1b1b;
+      }
+
+      .fret.show-note.note-C {
+        background: #cc0000;
+      }
+      .fret.show-note.note-D {
+        background: #ff8800;
+      }
+      .fret.show-note.note-E {
+        background: #ffd500;
+      }
+      .fret.show-note.note-F {
+        background: #b6d400;
+      }
+      .fret.show-note.note-G {
+        background: #33aa33;
+      }
+      .fret.show-note.note-A {
+        background: #3366ff;
+      }
+      .fret.show-note.note-B {
+        background: #8a2be2;
+      }
+
+      .fret.hover-note.note-C {
+        background: #cc0000;
+      }
+      .fret.hover-note.note-D {
+        background: #ff8800;
+      }
+      .fret.hover-note.note-E {
+        background: #ffd500;
+      }
+      .fret.hover-note.note-F {
+        background: #b6d400;
+      }
+      .fret.hover-note.note-G {
+        background: #33aa33;
+      }
+      .fret.hover-note.note-A {
+        background: #3366ff;
+      }
+      .fret.hover-note.note-B {
+        background: #8a2be2;
+      }
+
+      .legend {
+        max-width: 600px;
+        margin: 20px auto 0;
+        display: grid;
+        grid-template-columns: repeat(5, 1fr);
+        gap: 6px;
+        font-size: 12px;
+        text-align: center;
+      }
+
+      .legend div {
+        padding: 8px;
+        cursor: pointer;
+        font-weight: bold;
+      }
+    </style>
+  </head>
+
+  <body>
+    <h1>Analizador del Mástil de Guitarra</h1>
+
+    <div class="controls">
+      <select id="root">
+        <option>C</option>
+        <option>C#</option>
+        <option>D</option>
+        <option>D#</option>
+        <option>E</option>
+        <option>F</option>
+        <option>F#</option>
+        <option>G</option>
+        <option>G#</option>
+        <option>A</option>
+        <option>A#</option>
+        <option>B</option>
+      </select>
+
+      <select id="scale">
+        <option value="major">Mayor (Jónico)</option>
+        <option value="minor">Menor natural</option>
+        <option value="dorian">Dórico</option>
+        <option value="phrygian">Frigio</option>
+        <option value="mixolydian">Mixolidio</option>
+        <option value="harmonicMinor">Menor armónica</option>
+      </select>
+
+      <select id="displayMode">
+        <option value="notes">Notas</option>
+        <option value="intervals">Intervalos</option>
+      </select>
+
+      <button onclick="renderFretboard()">Mostrar escala</button>
+      <button onclick="clearScale()">Limpiar</button>
+    </div>
+
+    <div id="fretboard" class="fretboard"></div>
+
+    <div class="legend">
+      <div class="oct2" onclick="playScaleInOctave(2)">Octava 2</div>
+      <div class="oct3" onclick="playScaleInOctave(3)">Octava 3</div>
+      <div class="oct4" onclick="playScaleInOctave(4)">Octava 4</div>
+      <div class="oct5" onclick="playScaleInOctave(5)">Octava 5</div>
+      <div class="oct6" onclick="playScaleInOctave(6)">Octava 6</div>
+    </div>
+
+    <script>
+      const AudioContext = window.AudioContext || window.webkitAudioContext;
+      const audioCtx = new AudioContext();
+
+      function midiToFreq(m) {
+        return 440 * Math.pow(2, (m - 69) / 12);
+      }
+
+      function playNote(midi, duration = 400) {
+        if (audioCtx.state === "suspended") audioCtx.resume();
+        const o = audioCtx.createOscillator();
+        const g = audioCtx.createGain();
+        const f = audioCtx.createBiquadFilter();
+
+        o.type = "sawtooth";
+        o.frequency.value = midiToFreq(midi);
+        f.type = "lowpass";
+        f.frequency.value = 2200;
+
+        g.gain.setValueAtTime(0, audioCtx.currentTime);
+        g.gain.linearRampToValueAtTime(0.3, audioCtx.currentTime + 0.03);
+        g.gain.exponentialRampToValueAtTime(
+          0.0001,
+          audioCtx.currentTime + duration / 1000,
+        );
+
+        o.connect(f);
+        f.connect(g);
+        g.connect(audioCtx.destination);
+        o.start();
+        o.stop(audioCtx.currentTime + duration / 1000 + 0.05);
+      }
+
+      function playScaleInOctave(oct) {
+        const notes = [
+          ...document.querySelectorAll(`.fret.show-note[data-octave="${oct}"]`),
+        ]
+          .map((n) => +n.dataset.midi)
+          .sort((a, b) => a - b);
+
+        notes.forEach((m, i) => setTimeout(() => playNote(m), i * 420));
+      }
+
+      const noteNames = [
+        "C",
+        "C#",
+        "D",
+        "D#",
+        "E",
+        "F",
+        "F#",
+        "G",
+        "G#",
+        "A",
+        "A#",
+        "B",
+      ];
+      const tuning = [
+        { note: "E", octave: 4 },
+        { note: "B", octave: 3 },
+        { note: "G", octave: 3 },
+        { note: "D", octave: 3 },
+        { note: "A", octave: 2 },
+        { note: "E", octave: 2 },
+      ];
+
+      const scales = {
+        major: [0, 2, 4, 5, 7, 9, 11],
+        minor: [0, 2, 3, 5, 7, 8, 10],
+        dorian: [0, 2, 3, 5, 7, 9, 10],
+        phrygian: [0, 1, 3, 5, 7, 8, 10],
+        mixolydian: [0, 2, 4, 5, 7, 9, 10],
+        harmonicMinor: [0, 2, 3, 5, 7, 8, 11],
+      };
+
+      const intervalNames = {
+        0: "1",
+        1: "♭2",
+        2: "2",
+        3: "♭3",
+        4: "3",
+        5: "4",
+        6: "♭5",
+        7: "5",
+        8: "♭6",
+        9: "6",
+        10: "♭7",
+        11: "7",
+      };
+
+      const fretboard = document.getElementById("fretboard");
+
+      function renderFretboard() {
+        fretboard.innerHTML = "";
+
+        for (let f = 0; f <= 24; f++) {
+          const d = document.createElement("div");
+          d.className = "fret";
+          d.textContent = f;
+          fretboard.appendChild(d);
+        }
+
+        const root = document.getElementById("root").value;
+        const mode = document.getElementById("displayMode").value;
+        const scale = scales[document.getElementById("scale").value];
+        const rootIdx = noteNames.indexOf(root);
+        const scaleNotes = scale.map((i) => (i + rootIdx) % 12);
+
+        tuning.forEach((s) => {
+          for (let f = 0; f <= 24; f++) {
+            const base = noteNames.indexOf(s.note);
+            const idx = (base + f) % 12;
+            const octave = s.octave + Math.floor((base + f) / 12);
+
+            const d = document.createElement("div");
+            d.className = "fret note-" + noteNames[idx].replace("#", "");
+            d.textContent =
+              mode === "notes"
+                ? noteNames[idx]
+                : intervalNames[(idx - rootIdx + 12) % 12];
+
+            const midi = (octave + 1) * 12 + idx;
+            d.dataset.midi = midi;
+
+            d.addEventListener("mousedown", () => playNote(midi));
+            d.addEventListener("mouseover", () =>
+              d.classList.add("hover-note"),
+            );
+            d.addEventListener("mouseout", () =>
+              d.classList.remove("hover-note"),
+            );
+
+            if (octave >= 2 && octave <= 6) {
+              d.classList.add("oct" + octave);
+              d.dataset.octave = octave;
+              const o = document.createElement("span");
+              o.className = "oct-label";
+              o.textContent = octave;
+              d.appendChild(o);
+            }
+
+            if (scaleNotes.includes(idx)) d.classList.add("show-note");
+
+            fretboard.appendChild(d);
+          }
+        });
+      }
+
+      function clearScale() {
+        renderFretboard();
+      }
+      renderFretboard();
+    </script>
+  </body>
+</html>
